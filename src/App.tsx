@@ -298,7 +298,7 @@ function AddressHeader() {
   )
 }
 
-function HomeScreen({ addOffer }: { addOffer: (id: string) => void }) {
+function HomeScreen({ addOffer, onOpenQr }: { addOffer: (id: string) => void; onOpenQr: () => void }) {
   const carouselRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -328,6 +328,7 @@ function HomeScreen({ addOffer }: { addOffer: (id: string) => void }) {
         <button
           aria-label="Открыть QR-код"
           className="flex w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f9f9f9]"
+          onClick={onOpenQr}
           type="button"
         >
           <img alt="" className="h-12 w-12" src={icons.qr} />
@@ -2226,7 +2227,11 @@ export default function App() {
       <div className="flex min-h-dvh w-full flex-col">
         {moderatorMode && <ResearchPanel reset={() => { setCart({}); setCartOpen(false); setSearchOpen(false); setQrOpen(false); setScreen("menu") }} exit={() => setModeratorMode(false)} />}
         {screen === "home" && (
-          <HomeScreen addOffer={(id) => changeQuantity(id, 1)} />
+          <HomeScreen addOffer={(id) => changeQuantity(id, 1)} onOpenQr={() => {
+            trackEvent("qr_open", { screen: "home" })
+            researchStep("qr")
+            setQrOpen(true)
+          }} />
         )}
         {screen === "offers" && (
           <OffersScreen
@@ -2255,7 +2260,12 @@ export default function App() {
           />
         )}
 
-        {qrOpen && <QrBottomSheet onClose={() => { trackEvent("qr_close"); setQrOpen(false) }} />}
+        {qrOpen && <QrBottomSheet onClose={() => {
+          trackEvent("qr_close")
+          setQrOpen(false)
+          const session = getResearch()
+          if (session?.task === "loyalty" && session.completedAt) openResearchPanel()
+        }} />}
 
         {cartCount > 0 && (
           <div className="pointer-events-none fixed inset-x-0 bottom-[86px] z-50 flex w-full justify-end px-4 py-[3px]">
