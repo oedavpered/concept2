@@ -1744,7 +1744,20 @@ function CartBottomSheet({
         <div className="absolute inset-x-0 bottom-0 bg-white px-4 pb-4 pt-3">
           <button
             className="flex h-13 w-full items-center justify-between rounded-full bg-[#ee7203] px-4 text-[16px] leading-5 text-white"
-            onClick={() => setOrderComplete(true)}
+            onClick={() => {
+              const durationMs = Math.round(window.performance.now())
+              trackEvent("research_flow_complete", {
+                duration_ms: durationMs,
+                duration_seconds: Math.round(durationMs / 1000),
+                order_items: Object.values(cart).reduce(
+                  (sum, quantity) => sum + quantity,
+                  0,
+                ),
+                order_total: total,
+                task_id: "grand_order",
+              })
+              setOrderComplete(true)
+            }}
             type="button"
           >
             <span>Оформить заказ</span>
@@ -2139,6 +2152,7 @@ export default function App() {
   useEffect(() => {
     initAnalytics(114823290, "prototype_2")
     trackEvent("prototype_open")
+    trackEvent("research_flow_start", { task_id: "grand_order" })
   }, [])
 
   useEffect(() => {
