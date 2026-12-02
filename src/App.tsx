@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { initAnalytics, trackEvent } from "./analytics"
+import { ResearchPanel } from "./ResearchPanel"
+import { getResearch, researchStep } from "./research"
 
 const A = `${import.meta.env.BASE_URL}assets`
 
@@ -1745,8 +1747,9 @@ function CartBottomSheet({
           <button
             className="flex h-13 w-full items-center justify-between rounded-full bg-[#ee7203] px-4 text-[16px] leading-5 text-white"
             onClick={() => {
+              researchStep("order", cart.grand > 0 ? "grand" : undefined, total)
               const durationMs = Math.round(window.performance.now())
-              trackEvent("research_flow_complete", {
+              if (!getResearch()) trackEvent("research_flow_complete", {
                 duration_ms: durationMs,
                 duration_seconds: Math.round(durationMs / 1000),
                 order_items: Object.values(cart).reduce(
@@ -2125,6 +2128,7 @@ function MenuScreen({
 }
 
 export default function App() {
+  const [moderatorMode, setModeratorMode] = useState(() => new URLSearchParams(location.search).get("moderator") === "research")
   const [screen, setScreen] = useState<"home" | "offers" | "menu">("menu")
   const [cart, setCart] = useState<Record<string, number>>({})
   const [cartOpen, setCartOpen] = useState(false)
@@ -2142,6 +2146,7 @@ export default function App() {
   )
 
   const changeQuantity = (id: string, delta: number) => {
+    if (delta > 0) researchStep("cart", id)
     setCart((current) => {
       const quantity = Math.max(0, (current[id] ?? 0) + delta)
       trackEvent("cart_change", { product_id: id, delta, quantity })
@@ -2152,7 +2157,7 @@ export default function App() {
   useEffect(() => {
     initAnalytics(114823290, "prototype_2")
     trackEvent("prototype_open")
-    trackEvent("research_flow_start", { task_id: "grand_order" })
+    if (!getResearch()) trackEvent("research_flow_start", { task_id: "grand_order" })
   }, [])
 
   useEffect(() => {
@@ -2207,6 +2212,7 @@ export default function App() {
   return (
     <main className="min-h-dvh bg-white text-[#292929]">
       <div className="flex min-h-dvh w-full flex-col">
+        {moderatorMode && <ResearchPanel reset={() => { setCart({}); setCartOpen(false); setSearchOpen(false); setQrOpen(false); setScreen("menu") }} exit={() => setModeratorMode(false)} />}
         {screen === "home" && (
           <HomeScreen addOffer={(id) => changeQuantity(id, 1)} />
         )}
@@ -2215,6 +2221,7 @@ export default function App() {
             addOffer={(id) => changeQuantity(id, 1)}
             onOpenQr={() => {
               trackEvent("qr_open", { screen: "offers" })
+              researchStep("qr")
               setQrOpen(true)
             }}
           />
@@ -2226,6 +2233,7 @@ export default function App() {
             onOpenOffers={() => { trackEvent("promo_to_offers"); setScreen("offers") }}
             onOpenQr={() => {
               trackEvent("qr_open", { screen: "menu" })
+              researchStep("qr")
               setQrOpen(true)
             }}
             onOpenSearch={() => {
