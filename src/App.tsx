@@ -162,39 +162,28 @@ function NavItem({
   label,
   active = false,
   onClick,
-  badge,
-  iconClassName = "",
 }: {
   icon: string
   label: string
   active?: boolean
   onClick?: () => void
-  badge?: number
-  iconClassName?: string
 }) {
   return (
     <button
-      className={`flex min-w-0 items-center justify-center transition-colors ${
-        active
-          ? "h-12 flex-none flex-row gap-2 rounded-full bg-[#264f36] px-5 font-semibold text-white"
-          : "h-12 flex-1 text-[#adadad]"
-      }`}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={`flex h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-[24px] px-1 py-[6px] transition-colors ${active ? "bg-[#264f36] text-white" : "text-[#777]"}`}
       onClick={onClick}
       type="button"
     >
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center">
         <img
           alt=""
-          className={`${iconClassName} ${active ? "brightness-0 invert" : ""}`}
+          className={active ? "brightness-0 invert" : ""}
           src={icon}
         />
-        {!!badge && (
-          <span className="absolute -right-1 -top-0.5 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#ee7203] px-1 text-[10px] font-semibold leading-4 text-white">
-            {badge > 99 ? "99+" : badge}
-          </span>
-        )}
       </span>
-      {active && <span className="text-[14px] leading-4">{label}</span>}
+      <span className="whitespace-nowrap text-center text-[12px] font-semibold leading-[14px]">{label}</span>
     </button>
   )
 }
@@ -1545,7 +1534,7 @@ export default function App() {
         )}
 
         {cartCount > 0 && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-[86px] z-50 flex w-full justify-end px-4 py-[3px]">
+          <div className="pointer-events-none fixed inset-x-0 bottom-[104px] z-50 flex w-full justify-end px-4 py-[3px]">
             <button
               className="pointer-events-auto flex h-fit w-fit items-center justify-center gap-x-1.5 gap-y-1 rounded-full bg-[#ff5f00] px-5 py-3 font-semibold leading-4 text-white shadow-[0_0_5.8px_#ff5f00]"
               onClick={() => setCartOpen(true)}
@@ -1560,7 +1549,7 @@ export default function App() {
         )}
 
         {screen === "menu" && (
-          <div className="pointer-events-none fixed bottom-[86px] left-4 z-50 py-[3px]">
+          <div className="pointer-events-none fixed bottom-[104px] left-4 z-50 py-[3px]">
             <button
               className="pointer-events-auto flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[16px] leading-5 text-[#292929] shadow-[0_2px_12px_rgba(0,0,0,.14)]"
               type="button"
@@ -1579,7 +1568,7 @@ export default function App() {
           </div>
         )}
 
-        <nav className="fixed inset-x-4 bottom-[max(8px,env(safe-area-inset-bottom))] z-50 flex h-16 items-center justify-between rounded-[32px] bg-white px-3 shadow-[0_0_12px_rgba(0,0,0,.12)]">
+        <nav className="fixed inset-x-3 bottom-[max(8px,env(safe-area-inset-bottom))] z-50 flex h-[82px] items-center justify-between rounded-[36px] bg-white px-[46px] py-3 shadow-[0_4px_6.1px_rgba(0,0,0,.1)]">
           <NavItem
             active={screen === "menu"}
             icon={screen === "menu" ? icons.menuOn : icons.menu}
